@@ -2,7 +2,7 @@ var BW = (function () {
   'use strict';
 
   var started = false;
-  var DEFAULT_SETTINGS = { theme: 'auto', width: 860, size: 'm' };
+  var DEFAULT_SETTINGS = { theme: 'auto', width: 980, size: 'm' };
 
   var LABELS = {
     fr: 'Sommaire',
@@ -20,6 +20,59 @@ var BW = (function () {
     zh: '目录'
   };
 
+  var TEXTS = {
+    fr: {
+      article: 'Article', dictionary: 'Dictionnaire', quotes: 'Citations', map: 'Carte',
+      facts: 'Faits en bref', series: 'Série', more: 'Davantage d’informations', share: 'Copier le lien',
+      copied: 'Lien copié', collapse: 'Replier la section', expand: 'Déplier la section'
+    },
+    en: {
+      article: 'Article', dictionary: 'Dictionary', quotes: 'Quotes', map: 'Map',
+      facts: 'Quick facts', series: 'Series', more: 'More information', share: 'Copy link',
+      copied: 'Link copied', collapse: 'Collapse section', expand: 'Expand section'
+    }
+  };
+
+  function t(key) {
+    return (TEXTS[lang()] || TEXTS.en)[key];
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // Une feuille de style injectée résout ses url() relatives sur la page sous
+  // Chrome (wikipedia.org/fonts/… → 404). On passe donc par l'URL de l'extension.
+  var LATIN = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0304, U+2000-206F, U+20AC, U+2122, U+2212';
+  var LATIN_EXT = 'U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1EFF, U+20A0-20AB, U+20AD-20BF';
+  var CYRILLIC = 'U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116';
+  var FONTS = [
+    ['BW Text', 'nunito-sans-latin-wght-normal', 'normal', LATIN],
+    ['BW Text', 'nunito-sans-latin-wght-italic', 'italic', LATIN],
+    ['BW Text', 'nunito-sans-latin-ext-wght-normal', 'normal', LATIN_EXT],
+    ['BW Text', 'nunito-sans-latin-ext-wght-italic', 'italic', LATIN_EXT],
+    ['BW Text', 'nunito-sans-cyrillic-wght-normal', 'normal', CYRILLIC],
+    ['BW Text', 'nunito-sans-cyrillic-wght-italic', 'italic', CYRILLIC],
+    ['BW Display', 'golos-text-latin-wght-normal', 'normal', LATIN],
+    ['BW Display', 'golos-text-latin-ext-wght-normal', 'normal', LATIN_EXT],
+    ['BW Display', 'golos-text-cyrillic-wght-normal', 'normal', CYRILLIC]
+  ];
+
+  function installFonts() {
+    if (!BWApi || !BWApi.runtime || !BWApi.runtime.getURL || document.querySelector('.bw-fonts')) return;
+    var style = el('style', 'bw-fonts');
+    style.textContent = FONTS.map(function (font) {
+      var weights = font[0] === 'BW Text' ? '200 1000' : '400 900';
+      return "@font-face{font-family:'" + font[0] + "';font-style:" + font[2] + ';font-weight:' + weights +
+        ";font-display:swap;src:url('" + BWApi.runtime.getURL('fonts/' + font[1] + '.woff2') +
+        "') format('woff2');unicode-range:" + font[3] + '}';
+    }).join('\n');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
   function lang() {
     return (document.documentElement.lang || 'en').split('-')[0];
   }
@@ -36,16 +89,15 @@ var BW = (function () {
       // Activation synchrone : les couleurs et la grille s'appliquent dès document_start.
       BWLib.applySettings(root, DEFAULT_SETTINGS);
       setKind(kind);
+      run(installFonts);
       syncNativeTheme();
       loadSettings();
 
       if (document.body) {
-        enhance(kind);
-        refineKind();
+        enhance(refineKind(kind));
       } else {
         document.addEventListener('DOMContentLoaded', function () {
-          enhance(kind);
-          refineKind();
+          enhance(refineKind(kind));
         }, { once: true });
       }
     } catch (e) {
@@ -59,29 +111,20 @@ var BW = (function () {
     return layout;
   }
 
-  function refineKind() {
-    try {
-      if (!window.mw || typeof window.mw.config !== 'function') return;
-      var ns = window.mw.config.get('wgNamespaceNumber');
-      var special = window.mw.config.get('wgCanonicalSpecialPageName');
-      var action = window.mw.config.get('wgAction');
-      var veaction = window.mw.config.get('veaction');
-      var kind;
+  // `mw.config` n'est pas visible depuis le monde isolé d'une extension : les
+  // classes de <body> portent la même information.
+  function refineKind(kind) {
+    if (kind !== 'article' || !document.body) return kind;
+    var classes = document.body.className;
+    var ns = /(?:^|\s)ns-(-?\d+)(?:\s|$)/.exec(classes);
+    var action = /(?:^|\s)action-(\w+)/.exec(classes);
 
-      if (special || ns === -1) kind = 'special';
-      else if (action === 'edit' || action === 'submit' || veaction) kind = 'edit';
-      else if (action === 'history') kind = 'history';
-      else if (typeof ns === 'number' && ns !== 0) kind = ns % 2 === 1 ? 'talk' : 'other';
-      else kind = 'article';
+    if (/(?:^|\s)(?:page-Main_Page|mw-mainpage)(?:\s|$)/.test(classes)) kind = 'main';
+    else if (action && action[1] !== 'view') kind = action[1];
+    else if (ns && Number(ns[1]) !== 0) kind = 'namespace';
 
-      var layout = setKind(kind);
-      if (document.body) {
-        document.body.classList.toggle('bw-article', layout === 'article');
-        document.body.classList.toggle('bw-tokens-only', layout !== 'article');
-      }
-    } catch (e) {
-      /* mw.config absent : la classification par URL reste en place. */
-    }
+    setKind(kind);
+    return kind;
   }
 
   function enhance(kind) {
@@ -102,17 +145,25 @@ var BW = (function () {
     if (kind === 'article' || kind === 'main') {
       document.body.classList.add('bw-article');
       run(installSkipLink);
-      run(installCover);
+      if (kind === 'article') run(installCover);
+      run(installFigures);
       run(installTables);
       if (skin === 'minerva') {
         run(installSourceLine);
         run(installFactsCard);
         run(installMobileToc);
       } else {
-        run(installTocToggle);
+        run(installSearchBar);
+        if (kind === 'article') {
+          run(installTabs);
+          run(installMeta);
+        }
+        run(installFactsCard);
+        run(installSections);
+        if (kind === 'article') run(installToc);
+        run(installHeaderReveal);
       }
       run(installThemeToggle);
-      run(shortenSearchPlaceholder);
     } else {
       document.body.classList.add('bw-tokens-only');
       run(installThemeToggle);
@@ -172,15 +223,6 @@ var BW = (function () {
     document.body.prepend(link);
   }
 
-  function normalizeThumb(url) {
-    try {
-      var parsed = new URL(url);
-      return parsed.origin + parsed.pathname.replace(/\/\d+px-(?=[^/]+$)/, '/');
-    } catch (e) {
-      return String(url || '');
-    }
-  }
-
   function articleParser() {
     return document.querySelector('#mw-content-text > .mw-parser-output') ||
       document.querySelector('#mw-content-text .mw-parser-output');
@@ -193,38 +235,65 @@ var BW = (function () {
     if (!parser) return;
 
     var pick = BWLib.pickCoverImage(document, location.href);
+    var coords = BWLib.pickCoordinates(document);
     if (!pick) return;
 
-    var figure = document.createElement('figure');
-    figure.className = 'bw-cover';
+    var figure = el('figure', 'bw-cover');
+    if (pick.portrait) figure.classList.add('bw-cover--portrait');
+    figure.appendChild(coverPane(pick.src, pick.fallback, pick.alt, pick.href));
 
-    var img = document.createElement('img');
-    img.className = 'bw-cover-img';
-    img.src = pick.src;
-    img.alt = pick.alt;
-    img.width = 1200;
-    img.height = 500;
-    img.loading = 'eager';
-    img.decoding = 'async';
-
-    figure.appendChild(img);
-
-    // Sur Minerva, la couverture ouvre la page, avant le titre.
-    var preContent = document.documentElement.getAttribute('data-bw-skin') === 'minerva'
-      ? document.querySelector('.pre-content')
-      : null;
-    var heading = preContent && preContent.querySelector('.page-heading');
-
-    if (preContent && heading) preContent.insertBefore(figure, heading);
-    else {
-      var lead = parser.querySelector(':scope > section, :scope > p');
-      if (lead) parser.insertBefore(figure, lead);
-      else parser.prepend(figure);
+    // Un sujet géolocalisé affiche sa carte à côté de l'image. Sans carte, un
+    // portrait n'est montré que sur mobile : recadré en bandeau il serait illisible.
+    var wide = window.matchMedia('(min-width: 768px)').matches;
+    if (coords && wide) {
+      var zoom = 9;
+      var src = 'https://maps.wikimedia.org/img/osm-intl,' + zoom + ',' + coords.lat + ',' + coords.lon +
+        ',900x560@2x.png?lang=' + encodeURIComponent(lang());
+      var pane = coverPane(src, '', t('map'), coords.href);
+      pane.classList.add('bw-cover__pane--map');
+      pane.querySelector('img').addEventListener('error', function () {
+        pane.remove();
+        figure.classList.remove('bw-cover--map');
+      });
+      figure.classList.add('bw-cover--map');
+      figure.appendChild(pane);
     }
 
-    var infoboxImg = document.querySelector('.infobox img');
-    if (figure.offsetParent !== null && infoboxImg && normalizeThumb(infoboxImg.src) === normalizeThumb(pick.src)) {
-      infoboxImg.classList.add('bw-duplicate');
+    parser.prepend(figure);
+  }
+
+  function coverPane(src, fallback, alt, href) {
+    var pane = el(href ? 'a' : 'span', 'bw-cover__pane');
+    if (href) pane.href = href;
+
+    var img = el('img', 'bw-cover-img');
+    img.alt = alt;
+    img.decoding = 'async';
+    if (fallback && fallback !== src) {
+      img.addEventListener('error', function () { img.src = fallback; }, { once: true });
+    }
+    img.src = src;
+    pane.appendChild(img);
+    return pane;
+  }
+
+  // Les vignettes sont élargies au tiers de la colonne : on demande une source
+  // assez grande pour qu'elles restent nettes.
+  function installFigures() {
+    var images = document.querySelectorAll(
+      '#mw-content-text figure[typeof~="mw:File/Thumb"] img, #mw-content-text figure[typeof~="mw:File/Frame"] img'
+    );
+    for (var i = 0; i < images.length; i++) {
+      var img = images[i];
+      var width = Number(img.getAttribute('width')) || 0;
+      if (width < 100 || img.closest('table, .gallery, .mw-kartographer-container')) continue;
+      img.closest('figure').classList.add('bw-figure');
+      var sources = (img.getAttribute('srcset') || '').split(',');
+      var largest = sources[sources.length - 1].trim().split(/\s+/)[0];
+      if (!largest) continue;
+      img.loading = 'lazy';
+      img.removeAttribute('srcset');
+      img.src = largest;
     }
   }
 
@@ -233,15 +302,57 @@ var BW = (function () {
     for (var i = 0; i < tables.length; i++) {
       var table = tables[i];
       if (table.dataset.bwWrapped === '1') continue;
-      if (table.classList.contains('infobox') || table.classList.contains('navbox')) continue;
-      if (table.closest('.infobox, .navbox')) continue;
+      if (table.closest('.infobox, .navbox, .ambox, .metadata')) continue;
+      if (table.parentElement.closest('table')) continue;
 
-      var wrapper = document.createElement('div');
-      wrapper.className = 'bw-table-scroll';
+      // Encadré de série : même carte flottante que l'infobox.
+      if (table.classList.contains('sidebar')) {
+        var heading = table.querySelector('.sidebar-title-with-pretitle, .sidebar-title, th');
+        var side = collapsibleCard('bw-sidebar', t('series'), linkLabel(heading));
+        table.parentNode.insertBefore(side.details, table);
+        side.body.appendChild(table);
+        table.dataset.bwWrapped = '1';
+        continue;
+      }
+      // Un petit tableau flottant sort du flux : l'envelopper créerait un vide.
+      if (!table.classList.contains('wikitable') && getComputedStyle(table).float !== 'none') continue;
+
+      var wrapper = el('div', 'bw-table-scroll');
       table.parentNode.insertBefore(wrapper, table);
-      wrapper.appendChild(table);
       table.dataset.bwWrapped = '1';
+
+      if (table.classList.contains('wikitable') && table.rows.length > 1) {
+        var card = collapsibleCard('bw-table-card', t('more'), tableHint(table));
+        wrapper.parentNode.insertBefore(card.details, wrapper);
+        card.body.appendChild(wrapper);
+      }
+      wrapper.appendChild(table);
     }
+  }
+
+  function linkLabel(node) {
+    var links = node ? node.querySelectorAll('a') : [];
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].textContent.trim()) return links[i].textContent.trim();
+    }
+    return node ? node.textContent.trim() : '';
+  }
+
+  function tableHint(table) {
+    var caption = table.caption && table.caption.textContent.trim().replace(/\s+/g, ' ');
+    if (caption) return caption;
+    return headerHint(table.querySelectorAll('th'));
+  }
+
+  function collapsibleCard(className, label, hint) {
+    var details = el('details', 'bw-card ' + className);
+    var summary = el('summary');
+    var chevron = el('span', 'bw-card__chevron');
+    chevron.setAttribute('aria-hidden', 'true');
+    summary.append(el('span', 'bw-card__label', label), el('span', 'bw-card__hint', hint), chevron);
+    var body = el('div', 'bw-card__body');
+    details.append(summary, body);
+    return { details: details, body: body };
   }
 
   function installSourceLine() {
@@ -265,52 +376,162 @@ var BW = (function () {
     var infobox = document.querySelector('#mw-content-text .infobox');
     if (!infobox || infobox.closest('.bw-facts')) return;
 
-    var details = document.createElement('details');
-    details.className = 'bw-facts';
+    var card = collapsibleCard('bw-facts', t('facts'), headerHint(infobox.querySelectorAll('tr > th')));
+    infobox.parentNode.insertBefore(card.details, infobox);
+    card.body.appendChild(infobox);
 
-    var summary = document.createElement('summary');
-    var label = document.createElement('span');
-    label.className = 'bw-facts__label';
-    label.textContent = lang() === 'fr' ? 'Faits en bref' : 'Quick facts';
-
-    var hint = document.createElement('span');
-    hint.className = 'bw-facts__hint';
-    hint.textContent = factsHint(infobox);
-
-    var chevron = document.createElement('span');
-    chevron.className = 'bw-facts__chevron';
-    chevron.setAttribute('aria-hidden', 'true');
-
-    summary.append(label, hint, chevron);
-
-    var body = document.createElement('div');
-    body.className = 'bw-facts__body';
-
-    infobox.parentNode.insertBefore(details, infobox);
-    body.appendChild(infobox);
-    details.append(summary, body);
-
-    var mq = window.matchMedia('(min-width: 1024px)');
-    var sync = function () {
-      if (mq.matches) details.open = true;
-    };
-    sync();
-    if (mq.addEventListener) mq.addEventListener('change', sync);
+    // La carte se place après le premier paragraphe, que l'on lit d'abord.
+    var lead = leadParagraph(card.details.parentNode);
+    if (lead) lead.after(card.details);
   }
 
-  // Résumé lisible des premières rubriques de l'infobox (« Pays, Région… »).
-  function factsHint(infobox) {
+  function leadParagraph(scope) {
+    var children = scope.children;
+    for (var i = 0; i < children.length; i++) {
+      if (children[i].tagName === 'P' && children[i].textContent.trim().length > 40) return children[i];
+    }
+    return null;
+  }
+
+  // Aperçu des deux premières rubriques (« Pays, Région… »).
+  function headerHint(cells) {
     var values = [];
-    var cells = infobox.querySelectorAll('tr > th');
     for (var i = 0; i < cells.length && values.length < 3; i++) {
-      var cell = cells[i];
-      if (cell.colSpan > 1) continue;
-      var text = (cell.textContent || '').trim().replace(/\s+/g, ' ');
-      if (!text || text.length > 26) continue;
-      if (values.indexOf(text) !== -1) continue;
+      if (cells[i].colSpan > 1) continue;
+      var text = (cells[i].textContent || '').trim().replace(/\s+/g, ' ').replace(/\s*\[[^\]]*\]/g, '').replace(/\s*:$/, '');
+      if (!text || text.length > 26 || values.indexOf(text) !== -1) continue;
       values.push(text);
     }
-    return values.join(', ');
+    return values.slice(0, 2).join(', ') + (values.length > 2 ? '…' : '');
+  }
+
+  function installSearchBar() {
+    var header = document.querySelector('.vector-header');
+    var search = document.getElementById('p-search');
+    if (!header || !search || document.querySelector('.bw-searchbar')) return;
+
+    var bar = el('div', 'bw-searchbar');
+    var end = header.querySelector('.vector-header-end');
+    header.insertBefore(bar, end && end.parentNode === header ? end : null);
+    bar.appendChild(search);
+    var languages = document.getElementById('p-lang-btn');
+    if (languages) bar.appendChild(languages);
+  }
+
+  function pageTitle() {
+    var heading = document.getElementById('firstHeading');
+    return heading ? heading.textContent.trim() : '';
+  }
+
+  function installTabs() {
+    var body = document.querySelector('.mw-body');
+    var title = pageTitle();
+    if (!body || !title || document.querySelector('.bw-tabs')) return;
+
+    // Special:Search?go= ouvre la page si elle existe, la recherche sinon.
+    var project = function (name) {
+      return 'https://' + location.hostname.split('.')[0] + '.' + name + '.org/wiki/Special:Search?go=Go&search=' + encodeURIComponent(title);
+    };
+    var tabs = [['article', ''], ['dictionary', project('wiktionary')], ['quotes', project('wikiquote')]];
+    var coords = BWLib.pickCoordinates(document);
+    if (coords && coords.href) tabs.push(['map', coords.href]);
+
+    var nav = el('nav', 'bw-tabs');
+    tabs.forEach(function (tab) {
+      var item = el(tab[1] ? 'a' : 'span', 'bw-tab bw-tab--' + tab[0], t(tab[0]));
+      if (tab[1]) item.href = tab[1];
+      else item.setAttribute('aria-current', 'page');
+      nav.appendChild(item);
+    });
+    body.prepend(nav);
+  }
+
+  function installMeta() {
+    var heading = document.getElementById('firstHeading');
+    if (!heading || document.querySelector('.bw-meta')) return;
+
+    var meta = el('div', 'bw-meta');
+    var text = el('div', 'bw-meta__text');
+    var description = document.querySelector('#mw-content-text .shortdescription');
+    if (description && description.textContent.trim()) {
+      var line = description.textContent.trim();
+      text.appendChild(el('p', 'bw-description', line.charAt(0).toUpperCase() + line.slice(1)));
+    }
+    // #siteSub porte la mention traduite dans chaque langue.
+    var source = document.getElementById('siteSub');
+    if (source && source.textContent.trim()) text.appendChild(el('p', 'bw-source', source.textContent.trim()));
+
+    var share = el('button', 'bw-share');
+    share.type = 'button';
+    share.title = t('share');
+    share.setAttribute('aria-label', t('share'));
+    share.addEventListener('click', function () {
+      navigator.clipboard.writeText(location.href).then(function () {
+        share.classList.add('bw-share--done');
+        share.setAttribute('aria-label', t('copied'));
+        setTimeout(function () {
+          share.classList.remove('bw-share--done');
+          share.setAttribute('aria-label', t('share'));
+        }, 1600);
+      }).catch(function () {});
+    });
+
+    meta.append(text, share);
+    (heading.closest('.mw-body-header') || heading).after(meta);
+  }
+
+  // Sections de premier niveau repliables. `until-found` laisse la recherche du
+  // navigateur et les ancres rouvrir une section repliée.
+  function installSections() {
+    var parser = articleParser();
+    if (!parser || parser.querySelector('.bw-section-toggle')) return;
+
+    var headings = parser.querySelectorAll('.mw-heading2');
+    for (var i = 0; i < headings.length; i++) makeCollapsible(headings[i], i);
+  }
+
+  function makeCollapsible(heading, index) {
+    if (heading.closest('table, .navbox, .bw-card')) return;
+
+    var body = el('div', 'bw-section-body');
+    body.id = 'bw-section-' + index;
+    var next = heading.nextSibling;
+    while (next && !(next.nodeType === 1 && (next.matches('.mw-heading2') || next.querySelector(':scope > .mw-heading2')))) {
+      var following = next.nextSibling;
+      body.appendChild(next);
+      next = following;
+    }
+    heading.after(body);
+
+    var toggle = el('button', 'bw-section-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', body.id);
+
+    var paint = function (open) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? t('collapse') : t('expand'));
+    };
+    paint(true);
+
+    toggle.addEventListener('click', function () {
+      var open = body.hasAttribute('hidden');
+      if (open) body.removeAttribute('hidden');
+      else body.setAttribute('hidden', 'until-found');
+      paint(open);
+    });
+    body.addEventListener('beforematch', function () { paint(true); });
+    heading.prepend(toggle);
+  }
+
+  // L'en-tête quitte l'écran à la descente et revient dès que l'on remonte.
+  function installHeaderReveal() {
+    var lastY = window.scrollY || 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY || 0;
+      if (Math.abs(y - lastY) < 6) return;
+      document.documentElement.classList.toggle('bw-header-revealed', y < lastY && y > 90);
+      lastY = y;
+    }, { passive: true });
   }
 
   function installMobileToc() {
@@ -446,7 +667,7 @@ var BW = (function () {
   function currentSettings(theme) {
     return {
       theme: theme || currentTheme(),
-      width: Number(document.documentElement.getAttribute('data-bw-width')) || 860,
+      width: Number(document.documentElement.getAttribute('data-bw-width')) || 980,
       size: document.documentElement.getAttribute('data-bw-size') || 'm'
     };
   }
@@ -513,45 +734,104 @@ var BW = (function () {
     }
   }
 
-  function shortenSearchPlaceholder() {
-    if (document.documentElement.getAttribute('data-bw-skin') !== 'vector') return;
-    var input = document.querySelector('#searchform input[name="search"], #searchform #searchInput');
-    if (!input || input.dataset.bwPlaceholder === '1') return;
-
-    var full = input.getAttribute('placeholder') || '';
-    if (!full) return;
-
-    input.dataset.bwPlaceholder = '1';
-    input.dataset.bwPlaceholderFull = full;
-
-    var mq = window.matchMedia('(max-width: 767px)');
-    var apply = function () {
-      input.setAttribute('placeholder', mq.matches ? 'Rechercher' : full);
-    };
-    apply();
-    if (mq.addEventListener) mq.addEventListener('change', apply);
-  }
-
   function tocLabel() {
     return LABELS[lang()] || LABELS.en;
   }
 
-  function installTocToggle() {
-    if (document.querySelector('.bw-toc-toggle')) return;
+  // Le sommaire est construit depuis les titres : celui de Vector change de
+  // conteneur selon la largeur de fenêtre et les préférences du lecteur.
+  function installToc() {
+    var container = document.querySelector('.mw-page-container-inner');
+    var parser = articleParser();
+    if (!container || !parser || document.querySelector('.bw-toc-col')) return;
 
-    var toc = document.querySelector('.vector-toc');
-    if (!toc) return;
+    var headings = [].filter.call(parser.querySelectorAll('h2[id], h3[id]'), function (heading) {
+      return !heading.closest('table, .navbox, .bw-card, .toc');
+    });
+    if (!headings.length) return;
 
-    var drawer = document.querySelector('.vector-column-start') || toc;
-    var toggle = document.createElement('button');
+    var column = el('div', 'bw-toc-col');
+    column.id = 'bw-toc';
+    var nav = el('nav', 'bw-toc');
+    nav.setAttribute('aria-label', tocLabel());
+
+    var top = el('a', 'bw-toc__top', pageTitle() || tocLabel());
+    top.href = '#';
+    var list = el('ul', 'bw-toc__list');
+    var links = [];
+    var group = null;
+
+    headings.forEach(function (heading) {
+      var item = el('li');
+      var link = el('a', '', headingText(heading));
+      link.href = '#' + encodeURIComponent(heading.id);
+      item.appendChild(link);
+      if (heading.tagName === 'H2' || !group) {
+        group = item;
+        list.appendChild(item);
+      } else {
+        var sub = group.querySelector('ul') || group.appendChild(el('ul'));
+        sub.appendChild(item);
+      }
+      links.push({ heading: heading, link: link, group: group });
+    });
+
+    nav.append(top, list);
+    column.appendChild(nav);
+    container.prepend(column);
+
+    watchActiveSection(links, nav);
+    installTocDrawer(column);
+  }
+
+  function headingText(heading) {
+    var copy = heading.cloneNode(true);
+    copy.querySelectorAll('.mw-editsection, .reference, style, button').forEach(function (node) { node.remove(); });
+    return copy.textContent.trim().replace(/\s+/g, ' ');
+  }
+
+  function watchActiveSection(links, nav) {
+    var active = null;
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var current = null;
+      for (var i = 0; i < links.length; i++) {
+        var rect = links[i].heading.getBoundingClientRect();
+        if (!rect.height) continue;
+        if (rect.top > 140) break;
+        current = links[i];
+      }
+      if (current === active) return;
+      if (active) {
+        active.link.removeAttribute('aria-current');
+        active.group.classList.remove('bw-toc--active');
+      }
+      active = current;
+      if (!active) return;
+      active.link.setAttribute('aria-current', 'true');
+      active.group.classList.add('bw-toc--active');
+
+      var top = active.link.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+      if (top < 40 || top > nav.clientHeight - 40) nav.scrollTop += top - nav.clientHeight / 2;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }, { passive: true });
+    update();
+  }
+
+  function installTocDrawer(drawer) {
+    var toggle = el('button', 'bw-toc-toggle', tocLabel());
     toggle.type = 'button';
-    toggle.className = 'bw-toc-toggle';
-    toggle.setAttribute('aria-controls', 'vector-toc');
+    toggle.setAttribute('aria-controls', drawer.id);
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = tocLabel();
 
-    var veil = document.createElement('div');
-    veil.className = 'bw-toc-veil';
+    var veil = el('div', 'bw-toc-veil');
 
     var mq = window.matchMedia('(max-width: 1023px)');
 
@@ -596,16 +876,21 @@ var BW = (function () {
       setOpen(false);
     });
 
+    drawer.addEventListener('click', function (event) {
+      if (mq.matches && event.target.closest('a')) setOpen(false);
+    });
+
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape' && isOpen()) setOpen(false);
     });
 
     mq.addEventListener('change', function () {
-      setOpen(false);
+      if (isOpen()) setOpen(false);
       syncClosedState();
     });
 
-    document.body.append(veil, toggle);
+    // Même contexte d'empilement que le tiroir, sinon le voile le recouvre.
+    drawer.parentNode.append(veil, toggle);
     syncClosedState();
     watchTocScroll(toggle, isOpen);
   }

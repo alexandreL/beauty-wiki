@@ -1,24 +1,36 @@
+@font-face {
+  font-family: 'BW Text';
+  font-weight: 200 1000;
+  src: url('../../fonts/nunito-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'BW Display';
+  font-weight: 400 900;
+  src: url('../../fonts/golos-text-latin-wght-normal.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light dark;
   --pw-bg: #fff;
-  --pw-fg: #000;
-  --pw-ash: #f7f7f7;
-  --pw-border: #e1e1e1;
-  --pw-mid: #858585;
-  --pw-accent: #161fff;
-  --pw-serif: 'IBM Plex Serif', Georgia, serif;
-  --pw-sans: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --pw-fg: #212124;
+  --pw-ash: #f5f5f5;
+  --pw-border: #e8e8ef;
+  --pw-mid: #6f6f75;
+  --pw-accent: #212124;
+  --pw-display: 'BW Display', Arial, sans-serif;
+  --pw-sans: 'BW Text', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --pw-button-fg: #0a0a0a;
-    --pw-bg: #0a0a0a;
-    --pw-fg: #fff;
-    --pw-ash: #252525;
-    --pw-border: #3a3a3a;
-    --pw-mid: #9f9f9f;
-    --pw-accent: #8498ff;
+    --pw-button-fg: #212124;
+    --pw-bg: #212124;
+    --pw-fg: #f0f0f7;
+    --pw-ash: #303035;
+    --pw-border: #404050;
+    --pw-mid: #9f9fa8;
+    --pw-accent: #f0f0f7;
   }
 }
 
@@ -35,7 +47,7 @@ body {
 
 h1 {
   margin: 0 0 16px;
-  font: 600 20px/1.2 var(--pw-serif);
+  font: 500 20px/1.2 var(--pw-display);
 }
 
 fieldset {

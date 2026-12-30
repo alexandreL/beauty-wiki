@@ -23,8 +23,8 @@ test('editing chrome is hidden but search and languages remain', async () => {
         notifications: display('#pt-notifications'),
         search: display('#searchform'),
         languages: display('#p-lang-btn'),
-        headerPosition: getComputedStyle(document.querySelector('.vector-header')).position,
-        headerTop: getComputedStyle(document.querySelector('.vector-header')).top,
+        headerPosition: getComputedStyle(document.querySelector('.vector-header-container')).position,
+        headerTop: getComputedStyle(document.querySelector('.vector-header-container')).top,
         skip: !!document.querySelector('.bw-skip'),
       };
     });
@@ -36,7 +36,7 @@ test('editing chrome is hidden but search and languages remain', async () => {
     assert.notEqual(states.search, 'none');
     assert.notEqual(states.languages, 'none');
     assert.equal(states.headerPosition, 'sticky');
-    assert.equal(states.headerTop, '0px');
+    assert.equal(states.headerTop, '-90px');
     assert.equal(states.skip, true);
   } finally {
     await close();
@@ -64,7 +64,7 @@ test('edit and special pages only receive tokens', async () => {
 });
 
 test('tokens-only pages remain readable in dark mode', async () => {
-  const { page, close } = await openFixture(browser, 'edit.html', { stored: { theme: 'dark', width: 860, size: 'm' } });
+  const { page, close } = await openFixture(browser, 'edit.html', { stored: { theme: 'dark', width: 980, size: 'm' } });
   try {
     await page.waitForFunction(() => document.documentElement.getAttribute('data-bw-theme') === 'dark');
     const s = await page.evaluate(() => ({
@@ -72,9 +72,9 @@ test('tokens-only pages remain readable in dark mode', async () => {
       bodyColor: getComputedStyle(document.body).color,
       headerBg: getComputedStyle(document.querySelector('.vector-header')).backgroundColor,
     }));
-    assert.equal(s.containerBg, 'rgb(10, 10, 10)');
-    assert.equal(s.bodyColor, 'rgb(255, 255, 255)');
-    assert.equal(s.headerBg, 'rgb(10, 10, 10)');
+    assert.equal(s.containerBg, 'rgb(33, 33, 36)');
+    assert.equal(s.bodyColor, 'rgb(240, 240, 247)');
+    assert.equal(s.headerBg, 'rgb(33, 33, 36)');
   } finally {
     await close();
   }
@@ -98,17 +98,17 @@ test('search pill and photo captions have no legacy outlines', async () => {
   const { page, close } = await openFixture(browser, 'article.html');
   try {
     const s = await page.evaluate(() => ({
-      radius: getComputedStyle(document.querySelector('#searchform')).borderRadius,
-      buttonBorder: getComputedStyle(document.querySelector('#searchform button')).borderTopWidth,
+      radius: getComputedStyle(document.querySelector('.bw-searchbar')).borderRadius,
+      button: getComputedStyle(document.querySelector('#searchform button')).display,
       imgBorder: getComputedStyle(document.querySelector('#mw-content-text figure img')).borderTopWidth,
       capPad: getComputedStyle(document.querySelector('#mw-content-text figcaption')).paddingTop,
       capColor: getComputedStyle(document.querySelector('#mw-content-text figcaption')).color,
     }));
-    assert.equal(s.radius, '999px');
-    assert.equal(s.buttonBorder, '0px');
+    assert.equal(s.radius, '28px');
+    assert.equal(s.button, 'none');
     assert.equal(s.imgBorder, '0px');
-    assert.equal(s.capPad, '8px');
-    assert.equal(s.capColor, 'rgb(110, 110, 110)');
+    assert.equal(s.capPad, '0px');
+    assert.equal(s.capColor, 'rgb(111, 111, 117)');
   } finally {
     await close();
   }
@@ -135,7 +135,7 @@ test('header toggle switches theme and persists it', async () => {
     await toggle.click();
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-bw-theme')), 'dark');
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
-    assert.deepEqual(await page.evaluate(() => window.__set), { beautyWiki: { theme: 'dark', width: 860, size: 'm' } });
+    assert.deepEqual(await page.evaluate(() => window.__set), { beautyWiki: { theme: 'dark', width: 980, size: 'm' } });
 
     await toggle.click();
     assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-bw-theme')), 'auto');
@@ -168,5 +168,25 @@ test('uses chrome.storage when the browser namespace is absent', async () => {
     assert.equal(ok, true);
   } finally {
     await page.close();
+  }
+});
+
+test('tabs, description line and unified search bar are installed', async () => {
+  const { page, close } = await openFixture(browser, 'article.html');
+  try {
+    const state = await page.evaluate(() => ({
+      tabs: [...document.querySelectorAll('.bw-tab')].map((tab) => tab.textContent),
+      dictionary: document.querySelector('.bw-tab--dictionary').href,
+      source: document.querySelector('.bw-source').textContent,
+      searchInBar: !!document.querySelector('.bw-searchbar #p-search'),
+      languagesInBar: !!document.querySelector('.bw-searchbar #p-lang-btn'),
+    }));
+    assert.deepEqual(state.tabs, ['Article', 'Dictionnaire', 'Citations']);
+    assert.equal(state.dictionary, 'https://fr.wiktionary.org/wiki/Special:Search?go=Go&search=Paris');
+    assert.equal(state.source, 'Un article de Wikipédia.');
+    assert.equal(state.searchInBar, true);
+    assert.equal(state.languagesInBar, true);
+  } finally {
+    await close();
   }
 });

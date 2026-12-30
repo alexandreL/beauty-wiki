@@ -3,9 +3,9 @@ const assert = require('node:assert');
 const BW = require('../../src/lib.js');
 
 test('normalizeSettings falls back to defaults', () => {
-  assert.deepEqual(BW.normalizeSettings(undefined), { theme: 'auto', width: 860, size: 'm' });
+  assert.deepEqual(BW.normalizeSettings(undefined), { theme: 'auto', width: 980, size: 'm' });
   assert.deepEqual(BW.normalizeSettings({ theme: 'dark', width: 1200, size: 'l' }), { theme: 'dark', width: 1200, size: 'l' });
-  assert.deepEqual(BW.normalizeSettings({ theme: 'neon', width: 42, size: 'xl' }), { theme: 'auto', width: 860, size: 'm' });
+  assert.deepEqual(BW.normalizeSettings({ theme: 'neon', width: 42, size: 'xl' }), { theme: 'auto', width: 980, size: 'm' });
 });
 
 test('pageKind classifies Wikipedia URLs', () => {

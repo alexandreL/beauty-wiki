@@ -10,7 +10,7 @@ test.after(async () => {
   await browser.close();
 });
 
-test('IBM Plex Serif is bundled and no remote font is requested', async () => {
+test('reading fonts are bundled and no remote font is requested', async () => {
   const { page, close } = await openFixture(browser, 'article.html');
   try {
     const external = [];
@@ -23,13 +23,13 @@ test('IBM Plex Serif is bundled and no remote font is requested', async () => {
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready;
       return {
-        check: document.fonts.check('600 44px "IBM Plex Serif"'),
-        faces: [...document.fonts].filter((f) => f.family.includes('IBM Plex Serif')).length,
+        check: document.fonts.check('500 44px "BW Display"'),
+        faces: [...document.fonts].filter((f) => /^"?BW (Text|Display)"?$/.test(f.family)).length,
       };
     });
 
     assert.equal(loaded.check, true);
-    assert.ok(loaded.faces >= 1, `faces ${loaded.faces}`);
+    assert.ok(loaded.faces === 9, `faces ${loaded.faces}`);
     assert.deepEqual(external, []);
   } finally {
     await close();

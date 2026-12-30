@@ -19,7 +19,7 @@ test('popup saves the selected settings as beautyWiki', async () => {
       window.browser = {
         storage: {
           local: {
-            get: async () => ({ beautyWiki: { theme: 'auto', width: 860, size: 'm' } }),
+            get: async () => ({ beautyWiki: { theme: 'auto', width: 980, size: 'm' } }),
             set: async (value) => {
               window.__writes.push(value);
             },
@@ -55,7 +55,7 @@ test('content script applies stored settings on load', async () => {
       size: document.documentElement.getAttribute('data-bw-size'),
       bg: getComputedStyle(document.body).backgroundColor,
     }));
-    assert.deepEqual(attrs, { theme: 'dark', width: '1200', size: 'l', bg: 'rgb(10, 10, 10)' });
+    assert.deepEqual(attrs, { theme: 'dark', width: '1200', size: 'l', bg: 'rgb(33, 33, 36)' });
   } finally {
     await close();
   }

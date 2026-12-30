@@ -10,18 +10,18 @@ test('formFromSettings reads normalized values', () => {
     width: 1200,
     size: 'l',
   });
-  assert.deepEqual(popup.formFromSettings(undefined), { theme: 'auto', width: 860, size: 'm' });
+  assert.deepEqual(popup.formFromSettings(undefined), { theme: 'auto', width: 980, size: 'm' });
 });
 
 test('settingsFromForm rejects invalid values', () => {
   assert.deepEqual(popup.settingsFromForm({ theme: 'neon', width: '42', size: 'xl' }), {
     theme: 'auto',
-    width: 860,
+    width: 980,
     size: 'm',
   });
-  assert.deepEqual(popup.settingsFromForm({ theme: 'light', width: '970', size: 's' }), {
+  assert.deepEqual(popup.settingsFromForm({ theme: 'light', width: '800', size: 's' }), {
     theme: 'light',
-    width: 970,
+    width: 800,
     size: 's',
   });
 });

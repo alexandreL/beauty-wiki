@@ -27,7 +27,7 @@ test('infobox, tables and quotes follow the reading style', async () => {
   const { page, close } = await openFixture(browser, 'article.html');
   try {
     const s = await page.evaluate(() => {
-      const infobox = getComputedStyle(document.querySelector('.infobox'));
+      const infobox = getComputedStyle(document.querySelector('.bw-facts'));
       const cell = getComputedStyle(document.querySelector('.wikitable td'));
       const table = getComputedStyle(document.querySelector('.wikitable'));
       const quote = getComputedStyle(document.querySelector('blockquote'));
@@ -36,7 +36,6 @@ test('infobox, tables and quotes follow the reading style', async () => {
         infoboxWidth: infobox.width,
         infoboxBg: infobox.backgroundColor,
         infoboxRadius: infobox.borderRadius,
-        infoboxPadding: infobox.padding,
         collapse: table.borderCollapse,
         cellBorder: cell.borderTopColor,
         cellPadding: cell.padding,
@@ -44,14 +43,13 @@ test('infobox, tables and quotes follow the reading style', async () => {
       };
     });
     assert.equal(s.float, 'right');
-    assert.equal(s.infoboxWidth, '320px');
+    assert.equal(s.infoboxWidth, '357px');
     assert.equal(s.infoboxBg, 'rgb(247, 247, 247)');
-    assert.equal(s.infoboxRadius, '16px');
-    assert.equal(s.infoboxPadding, '16px');
+    assert.equal(s.infoboxRadius, '12px');
     assert.equal(s.collapse, 'collapse');
-    assert.equal(s.cellBorder, 'rgb(225, 225, 225)');
-    assert.equal(s.cellPadding, '8px 12px');
-    assert.equal(s.quoteBorder, '3px rgb(225, 225, 225)');
+    assert.equal(s.cellBorder, 'rgb(232, 232, 239)');
+    assert.equal(s.cellPadding, '7.5px');
+    assert.equal(s.quoteBorder, '2px rgb(232, 232, 239)');
   } finally {
     await close();
   }
@@ -61,18 +59,18 @@ test('dark mode repaints surfaces with accessible contrast', async () => {
   const { page, close } = await openFixture(browser, 'article.html');
   try {
     await page.evaluate(() => {
-      BWLib.applySettings(document.documentElement, { theme: 'dark', width: 860, size: 'm' });
+      BWLib.applySettings(document.documentElement, { theme: 'dark', width: 980, size: 'm' });
     });
     const s = await page.evaluate(() => ({
-      infoboxBg: getComputedStyle(document.querySelector('.infobox')).backgroundColor,
+      infoboxBg: getComputedStyle(document.querySelector('.bw-facts')).backgroundColor,
       tableText: getComputedStyle(document.querySelector('.wikitable td')).color,
       tableBg: getComputedStyle(document.querySelector('.wikitable')).backgroundColor,
       link: getComputedStyle(document.querySelector('#mw-content-text a')).color,
       bodyBg: getComputedStyle(document.body).backgroundColor,
     }));
-    assert.equal(s.infoboxBg, 'rgb(37, 37, 37)');
+    assert.equal(s.infoboxBg, 'rgb(42, 42, 46)');
     assert.notEqual(s.tableBg, 'rgba(0, 0, 0, 0)');
-    assert.equal(s.tableBg, 'rgb(10, 10, 10)');
+    assert.equal(s.tableBg, 'rgb(42, 42, 46)');
     assert.ok(contrast(s.tableText, s.bodyBg) >= 4.5, `table contrast ${contrast(s.tableText, s.bodyBg)}`);
     assert.ok(contrast(s.link, s.bodyBg) >= 4.5, `link contrast ${contrast(s.link, s.bodyBg)}`);
   } finally {

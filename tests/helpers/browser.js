@@ -75,6 +75,8 @@ async function openFixture(browser, fixture, opts = {}) {
     return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
   });
 
+  await page.route('https://maps.wikimedia.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }));
+
   await page.route('**/fonts/*.woff2', (route) => {
     const name = path.basename(new URL(route.request().url()).pathname);
     return route.fulfill({
@@ -86,6 +88,7 @@ async function openFixture(browser, fixture, opts = {}) {
 
   await page.addInitScript((stored) => {
     window.browser = {
+      runtime: { getURL: (file) => 'https://fr.wikipedia.org/' + file },
       storage: {
         local: {
           get: async () => (stored ? { beautyWiki: stored } : {}),

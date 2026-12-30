@@ -1,137 +1,114 @@
-/* Beauty Wiki — design tokens, themes and fonts */
+/* Beauty Wiki — design tokens and themes. Les polices sont déclarées par content.js. */
 
 html[data-bw] {
   --bw-bg: #fff;
-  --bw-fg: #000;
-  --bw-ash: #f7f7f7;
-  --bw-border: #e1e1e1;
-  --bw-mid: #6e6e6e;
-  --bw-light: #b3b3b3;
-  --bw-link: #3e69c5;
-  --bw-accent: #161fff;
-  --bw-error: #db3434;
-  --bw-code-bg: #f7f7f7;
-  --bw-quote-border: #e1e1e1;
-  --bw-table-stripe: #fafafa;
-
-  --bw-serif: 'IBM Plex Serif', 'Noto Serif', Georgia, 'Times New Roman', serif;
-  --bw-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-
-  --bw-radius-s: 4px;
-  --bw-radius-m: 8px;
-  --bw-radius-l: 12px;
-  --bw-radius-xl: 16px;
-  --bw-radius-2xl: 24px;
-
-  --bw-elevation-1: 0 0 10px rgba(0, 0, 0, 0.1);
-  --bw-elevation-2: 2px 3px 16px rgba(0, 0, 0, 0.2);
-
-  --bw-article-width: 860px;
-  --bw-toc-width: 200px;
+  --bw-fg: #212124;
+  --bw-ash: #f5f5f5;
+  --bw-surface: #f7f7f7;
+  --bw-border: #e8e8ef;
+  --bw-mid: #6f6f75;
+  --bw-light: #b3b3b8;
+  --bw-link: #0940ce;
+  --bw-accent: #0940ce;
+  --bw-error: #c23434;
+  --bw-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --bw-shadow-strong: 0 1px 5px 2px rgba(0, 0, 0, 0.2);
   --bw-backdrop: rgba(255, 255, 255, 0.85);
+
+  --bw-sans: 'BW Text', 'Nunito Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --bw-display: 'BW Display', 'Golos Text', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  --bw-radius-s: 6px;
+  --bw-radius-m: 12px;
+  --bw-radius-l: 28px;
+
+  --bw-text-size: 17.5px;
+  --bw-article-width: 980px;
+  --bw-header-height: 90px;
 
   color-scheme: light;
 }
 
+html[data-bw][data-bw-size='s'] { --bw-text-size: 16px; }
+html[data-bw][data-bw-size='l'] { --bw-text-size: 20px; }
+
 html[data-bw][data-bw-width='680'] { --bw-article-width: 680px; }
-html[data-bw][data-bw-width='970'] { --bw-article-width: 970px; }
+html[data-bw][data-bw-width='800'] { --bw-article-width: 800px; }
 html[data-bw][data-bw-width='1200'] { --bw-article-width: 1200px; }
 
 html[data-bw][data-bw-theme='dark'] {
-  --bw-bg: #0a0a0a;
-  --bw-fg: #fff;
-  --bw-ash: #252525;
-  --bw-border: #3a3a3a;
-  --bw-mid: #9f9f9f;
-  --bw-light: #636363;
-  --bw-link: #8498ff;
-  --bw-accent: #8498ff;
-  --bw-error: #e06565;
-  --bw-code-bg: #1c1c1c;
-  --bw-quote-border: #3a3a3a;
-  --bw-table-stripe: #171717;
-  --bw-backdrop: rgba(10, 10, 10, 0.85);
+  --bw-bg: #212124;
+  --bw-fg: #f0f0f7;
+  --bw-ash: #303035;
+  --bw-surface: #2a2a2e;
+  --bw-border: #404050;
+  --bw-mid: #9f9fa8;
+  --bw-light: #74747e;
+  --bw-link: #7d9cec;
+  --bw-accent: #7d9cec;
+  --bw-error: #e98a8a;
+  --bw-shadow: 0 0 1px 1px rgba(255, 255, 255, 0.2), 0 1px 5px 2px rgba(0, 0, 0, 0.55);
+  --bw-shadow-strong: 0 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 6px 2px rgba(0, 0, 0, 0.65);
+  --bw-backdrop: rgba(33, 33, 36, 0.85);
 
-  --background-color-base: #0a0a0a;
-  --background-color-neutral: #252525;
-  --background-color-neutral-subtle: #151515;
-  --background-color-interactive: #2a2a2a;
-  --background-color-interactive-subtle: #1c1c1c;
-  --color-base: #fff;
-  --color-emphasized: #fff;
-  --color-subtle: #9f9f9f;
-  --color-placeholder: #9f9f9f;
-  --border-color-base: #3a3a3a;
-  --border-color-subtle: #303030;
+  --background-color-base: #212124;
+  --background-color-neutral: #303035;
+  --background-color-neutral-subtle: #2a2a2e;
+  --background-color-interactive: #303035;
+  --background-color-interactive-subtle: #2a2a2e;
+  --color-base: #f0f0f7;
+  --color-emphasized: #f0f0f7;
+  --color-subtle: #9f9fa8;
+  --color-placeholder: #9f9fa8;
+  --border-color-base: #404050;
+  --border-color-subtle: #404050;
 
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-bw][data-bw-theme='auto'] {
-    --bw-bg: #0a0a0a;
-    --bw-fg: #fff;
-    --bw-ash: #252525;
-    --bw-border: #3a3a3a;
-    --bw-mid: #9f9f9f;
-    --bw-light: #636363;
-    --bw-link: #8498ff;
-    --bw-accent: #8498ff;
-    --bw-error: #e06565;
-    --bw-code-bg: #1c1c1c;
-    --bw-quote-border: #3a3a3a;
-    --bw-table-stripe: #171717;
-    --bw-backdrop: rgba(10, 10, 10, 0.85);
+    --bw-bg: #212124;
+    --bw-fg: #f0f0f7;
+    --bw-ash: #303035;
+    --bw-surface: #2a2a2e;
+    --bw-border: #404050;
+    --bw-mid: #9f9fa8;
+    --bw-light: #74747e;
+    --bw-link: #7d9cec;
+    --bw-accent: #7d9cec;
+    --bw-error: #e98a8a;
+    --bw-shadow: 0 0 1px 1px rgba(255, 255, 255, 0.2), 0 1px 5px 2px rgba(0, 0, 0, 0.55);
+    --bw-shadow-strong: 0 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 6px 2px rgba(0, 0, 0, 0.65);
+    --bw-backdrop: rgba(33, 33, 36, 0.85);
 
-    --background-color-base: #0a0a0a;
-    --background-color-neutral: #252525;
-    --background-color-neutral-subtle: #151515;
-    --background-color-interactive: #2a2a2a;
-    --background-color-interactive-subtle: #1c1c1c;
-    --color-base: #fff;
-    --color-emphasized: #fff;
-    --color-subtle: #9f9f9f;
-    --color-placeholder: #9f9f9f;
-    --border-color-base: #3a3a3a;
-    --border-color-subtle: #303030;
+    --background-color-base: #212124;
+    --background-color-neutral: #303035;
+    --background-color-neutral-subtle: #2a2a2e;
+    --background-color-interactive: #303035;
+    --background-color-interactive-subtle: #2a2a2e;
+    --color-base: #f0f0f7;
+    --color-emphasized: #f0f0f7;
+    --color-subtle: #9f9fa8;
+    --color-placeholder: #9f9fa8;
+    --border-color-base: #404050;
+    --border-color-subtle: #404050;
 
     color-scheme: dark;
   }
 }
-
-/* Fonts are added in a later task; @font-face rules live at the end of this file. */
-
 
 html[data-bw] {
   --bw-icon-sun: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3Cpath d='M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6'/%3E%3C/svg%3E");
   --bw-icon-auto: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 1 0 17z' fill='black'/%3E%3C/svg%3E");
   --bw-icon-moon: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z'/%3E%3C/svg%3E");
   --bw-icon-list: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h10'/%3E%3C/svg%3E");
-}
-
-@font-face {
-  font-family: 'IBM Plex Serif';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../../fonts/ibm-plex-serif-latin-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122;
-}
-
-@font-face {
-  font-family: 'IBM Plex Serif';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('../../fonts/ibm-plex-serif-latin-500-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122;
-}
-
-@font-face {
-  font-family: 'IBM Plex Serif';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../../fonts/ibm-plex-serif-latin-600-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F, U+20AC, U+2122;
+  --bw-icon-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  --bw-icon-search: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E");
+  --bw-icon-article: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3.5' width='16' height='17' rx='2.5'/%3E%3Cpath d='M8 8.5h8M8 12.5h8M8 16.5h4.5'/%3E%3C/svg%3E");
+  --bw-icon-dictionary: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4.5h10.5A3.5 3.5 0 0 1 19 8v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11'/%3E%3C/svg%3E");
+  --bw-icon-quotes: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 7c-3 .8-5 3-5 6.5V17h5v-5H7M19 7c-3 .8-5 3-5 6.5V17h5v-5h-3'/%3E%3C/svg%3E");
+  --bw-icon-map: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4L3.5 6.5v13L9 17l6 3 5.5-2.5v-13L15 7zM9 4v13M15 7v13'/%3E%3C/svg%3E");
+  --bw-icon-share: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5l6.5 6-6.5 6v-3.5c-5 0-8 1.5-10.5 5 .5-6 4-9.500 10.500-10z'/%3E%3C/svg%3E");
+  --bw-icon-check: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }

@@ -5,9 +5,9 @@ var BWApi = (typeof browser !== 'undefined' && browser && browser.storage) ? bro
 var BWLib = (function () {
   'use strict';
 
-  var DEFAULTS = { theme: 'auto', width: 860, size: 'm' };
+  var DEFAULTS = { theme: 'auto', width: 980, size: 'm' };
   var THEMES = ['auto', 'light', 'dark'];
-  var WIDTHS = [680, 860, 970, 1200];
+  var WIDTHS = [680, 800, 980, 1200];
   var SIZES = ['s', 'm', 'l'];
   var MAIN_PAGES = ['accueil', 'main page', 'wikipédia:accueil principal'];
 
@@ -125,12 +125,20 @@ var BWLib = (function () {
     var src = img.getAttribute('src') || '';
     if (isUnusableSource(img, src)) return false;
 
+    // Les infobox servent des vignettes de 220 à 330 px : au-dessous de 150,
+    // il s'agit de drapeaux, de blasons ou de pictogrammes.
     var width = imageWidth(img);
-    if (width && width < 300) return false;
+    if (width && width < 150) return false;
 
-    var context = ((img.className || '') + ' ' + (img.parentElement && img.parentElement.className) || '');
+    var context = ((img.className || '') + ' ' + ((img.parentElement && img.parentElement.className) || ''));
     if (ICON_HINT.test(context)) return false;
     return true;
+  }
+
+  function isPortrait(img) {
+    var width = Number(img.getAttribute('width')) || img.naturalWidth || 0;
+    var height = Number(img.getAttribute('height')) || img.naturalHeight || 0;
+    return !!(width && height && width / height < 0.95);
   }
 
   function thumbWidth(url) {
@@ -194,32 +202,59 @@ var BWLib = (function () {
     return largest;
   }
 
+  // La couverture est l'image principale de l'article : la première de
+  // l'infobox, sinon la première illustration du texte. Prendre « la plus
+  // grande » ferait remonter une image de galerie sans rapport avec le sujet.
   function pickCoverImage(doc, pageUrl) {
     var groups = [
       '#mw-content-text .infobox img',
-      '.infobox img',
-      '#mw-content-text > .mw-parser-output figure img',
-      '#mw-content-text img'
+      '#mw-content-text figure img, #mw-content-text .thumbinner img'
     ];
 
     for (var g = 0; g < groups.length; g++) {
       var images = doc.querySelectorAll(groups[g]);
-      var best = null;
       for (var i = 0; i < images.length; i++) {
         var img = images[i];
         if (!isUsableImage(img)) continue;
-        if (!best || imageWidth(img) > imageWidth(best)) best = img;
-      }
-      if (best) {
-        var src = coverSource(best, pageUrl || doc.baseURI);
+        if (g > 0 && img.closest('.gallery, .navbox, table')) continue;
+        var src = coverSource(img, pageUrl || doc.baseURI);
         if (!src) continue;
+        var link = img.closest('a[href]');
         return {
           src: src,
-          alt: best.getAttribute('alt') || ''
+          fallback: img.src,
+          alt: img.getAttribute('alt') || '',
+          href: link ? link.href : '',
+          portrait: isPortrait(img)
         };
       }
     }
 
+    return null;
+  }
+
+  // Coordonnées du sujet, lues dans l'en-tête ou l'infobox uniquement : une
+  // carte plus bas dans l'article ne situe pas forcément le sujet.
+  function pickCoordinates(doc) {
+    var scopes = doc.querySelectorAll('#coordinates, .mw-indicators, .infobox');
+    for (var i = 0; i < scopes.length; i++) {
+      var link = scopes[i].querySelector('a.mw-kartographer-maplink[data-lat][data-lon]');
+      var lat;
+      var lon;
+      if (link) {
+        lat = Number(link.getAttribute('data-lat'));
+        lon = Number(link.getAttribute('data-lon'));
+      } else {
+        var geo = scopes[i].querySelector('.geo');
+        var parts = geo ? geo.textContent.split(/[;,]/) : [];
+        if (parts.length !== 2) continue;
+        lat = parseFloat(parts[0]);
+        lon = parseFloat(parts[1]);
+        link = geo.closest('a[href]');
+      }
+      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+      return { lat: lat, lon: lon, href: link ? link.href : '' };
+    }
     return null;
   }
 
@@ -228,7 +263,8 @@ var BWLib = (function () {
     pageKind: pageKind,
     upscaleThumbUrl: upscaleThumbUrl,
     applySettings: applySettings,
-    pickCoverImage: pickCoverImage
+    pickCoverImage: pickCoverImage,
+    pickCoordinates: pickCoordinates
   };
 })();
 

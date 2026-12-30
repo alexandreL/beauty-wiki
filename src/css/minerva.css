@@ -169,10 +169,6 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #language-selector a > span
   white-space: nowrap;
 }
 
-html[data-bw-skin='minerva'][data-bw-kind='article'] .pre-content figure.bw-cover {
-  margin: 0 0 22px;
-}
-
 html[data-bw-skin='minerva'][data-bw-kind='article'] .page-heading {
   margin: 0;
 }
@@ -269,26 +265,14 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] .mw-parser-output {
   width: 100%;
   max-width: none;
   color: var(--bw-fg);
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: var(--bw-text-size);
+  line-height: 1.5;
 }
 
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text p {
   margin: 0 0 1.1em;
   font-size: inherit;
   line-height: inherit;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--bw-link) 38%, transparent);
-  text-underline-offset: 2px;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text a:hover,
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text a:focus-visible {
-  text-decoration-color: currentColor;
 }
 
 /* Les sections restent ouvertes : on lit un article, on ne déplie pas un
@@ -340,21 +324,6 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text h4 {
   font-size: 18px;
 }
 
-/* Couverture : pleine largeur du texte, généreuse sur téléphone. */
-html[data-bw-skin='minerva'][data-bw-kind='article'] figure.bw-cover {
-  aspect-ratio: 4 / 3;
-  max-height: 58vh;
-  margin: 18px 0 26px;
-  border-radius: 20px;
-}
-
-@media (min-width: 768px) {
-  html[data-bw-skin='minerva'][data-bw-kind='article'] figure.bw-cover {
-    aspect-ratio: 16 / 9;
-    border-radius: var(--bw-radius-2xl);
-  }
-}
-
 /* Certains encarts (chronologies, frises) portent une largeur fixe en em
    dans leur style inline. On la plafonne et on laisse défiler. */
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .mw-parser-output div[style*='width'] {
@@ -369,7 +338,7 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .mw-parser
 
 /* Images : jamais de débordement horizontal. */
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .thumb,
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure,
+html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure:not(.bw-cover),
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .gallerybox {
   display: block !important;
   width: auto !important;
@@ -378,8 +347,8 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .gallerybo
   float: none !important;
 }
 
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure,
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure img,
+html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure:not(.bw-cover),
+html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure:not(.bw-cover) img,
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .thumb,
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .thumbinner,
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .thumb img {
@@ -395,7 +364,7 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .thumbcapt
 }
 
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .thumb img,
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure img,
+html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figure:not(.bw-cover) img,
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .gallerybox img {
   width: 100% !important;
   max-width: 100%;
@@ -421,14 +390,14 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text figcaption
 
 /* Bandeaux et notes : des cartes, pas des blocs techniques. */
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .hatnote,
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .bandeau-container,
+html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .bandeau-container:not(.hatnote),
 html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .ambox {
   margin: 1.2em 0 !important;
-  border-radius: var(--bw-radius-l);
+  border-radius: var(--bw-radius-m);
   font-size: 14px;
 }
 
-html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .bandeau-container {
+html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text .bandeau-container:not(.hatnote) {
   padding: 12px 14px;
   background: var(--bw-ash);
   border: 1px solid var(--bw-border);
@@ -478,79 +447,6 @@ html[data-bw-skin='minerva'][data-bw-kind='article'] #mw-content-text table td {
 /* --------------------------------------------------------------------------
    Infobox : carte « Faits en bref » repliable
    -------------------------------------------------------------------------- */
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts {
-  display: block;
-  margin: 1.8em 0;
-  border: 1px solid var(--bw-border);
-  border-radius: var(--bw-radius-xl);
-  background: var(--bw-ash);
-  overflow: hidden;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts > summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  list-style: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts > summary::-webkit-details-marker {
-  display: none;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts__label {
-  flex: 0 0 auto;
-  font-family: var(--bw-sans);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts__hint {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--bw-mid);
-  font-family: var(--bw-sans);
-  font-size: 13px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts__chevron {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--bw-bg);
-  border: 1px solid var(--bw-border);
-  position: relative;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts__chevron::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 7px;
-  height: 7px;
-  border-right: 1.6px solid var(--bw-fg);
-  border-bottom: 1.6px solid var(--bw-fg);
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 160ms ease;
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts[open] .bw-facts__chevron::before {
-  transform: translateY(2px) rotate(225deg);
-}
-
-html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts__body {
-  padding: 0 16px 16px;
-}
 
 html[data-bw-skin='minerva'][data-bw-kind='article'] .bw-facts .infobox {
   float: none !important;
@@ -616,7 +512,7 @@ html[data-bw-skin='minerva'] .bw-toc-toggle {
   border-radius: 999px;
   background: var(--bw-bg);
   color: var(--bw-fg);
-  box-shadow: var(--bw-elevation-2);
+  box-shadow: var(--bw-shadow-strong);
   font: 600 14px/1 var(--bw-sans);
   cursor: pointer;
 }
@@ -697,7 +593,7 @@ html[data-bw-skin='minerva'] .bw-toc-sheet__head {
 }
 
 html[data-bw-skin='minerva'] .bw-toc-sheet__title {
-  font-family: var(--bw-serif);
+  font-family: var(--bw-display);
   font-size: 20px;
   font-weight: 600;
 }

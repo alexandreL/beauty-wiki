@@ -1,34 +1,48 @@
-/* Beauty Wiki — responsive and RTL */
+/* Beauty Wiki — responsive */
 
 @media (max-width: 1023px) {
   html[data-bw-kind='article'] .mw-page-container-inner {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
     grid-template-areas:
-      'siteNotice'
-      'columnStart'
       'pageContent'
-      'footer';
-    column-gap: 0;
-    padding: 16px 16px 96px;
+      'footer' !important;
+    padding: 0 20px 96px;
   }
 
-  html[data-bw-kind='article'] .vector-column-start {
+  html[data-bw-kind='article'] .bw-toc-col {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset-block: 0;
+    inset-inline-start: 0;
     z-index: 60;
-    width: min(300px, 82vw);
-    height: 100vh;
-    max-height: none;
-    padding: 24px;
+    box-sizing: border-box;
+    width: min(320px, 84vw);
+    padding: 20px;
+    border-inline-end: 1px solid var(--bw-border);
     background: var(--bw-bg);
-    border-right: 1px solid var(--bw-border);
-    box-shadow: var(--bw-elevation-2);
-    transform: translateX(-100%);
+    box-shadow: var(--bw-shadow-strong);
+    visibility: hidden;
+    container-type: normal;
+    transform: translateX(-102%);
   }
 
-  html[data-bw].bw-toc-open .vector-column-start {
-    transform: translateX(0);
+  html[data-bw-kind='article'][dir='rtl'] .bw-toc-col {
+    transform: translateX(102%);
+  }
+
+  html[data-bw-kind='article'].bw-toc-open .bw-toc-col {
+    visibility: visible;
+    transform: none;
+  }
+
+  html[data-bw-kind='article'] .bw-toc {
+    position: static;
+    width: 100%;
+    max-height: 100%;
+  }
+
+  html[data-bw-kind='article'] .bw-toc a {
+    padding: 7px 0;
+    font-size: 15px;
   }
 
   html[data-bw] .bw-toc-veil {
@@ -51,124 +65,98 @@
     align-items: center;
     gap: 8px;
     position: fixed;
-    left: 16px;
-    bottom: 16px;
-    z-index: 61;
+    inset-inline-start: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 54;
     height: 44px;
-    padding: 0 16px;
-    border: 1px solid var(--bw-border);
+    padding: 0 18px;
+    border: 0;
     border-radius: 999px;
-    background: var(--bw-ash);
+    background: var(--bw-bg);
     color: var(--bw-fg);
-    box-shadow: var(--bw-elevation-1);
+    box-shadow: var(--bw-shadow);
     font: 600 14px/1 var(--bw-sans);
     cursor: pointer;
   }
 
-  html[data-bw] .bw-toc-toggle:hover {
-    background: var(--bw-bg);
-  }
-
-  html[data-bw] .bw-toc-toggle[hidden] {
-    display: none;
+  html[data-bw][data-bw-skin='vector'].bw-toc-open .bw-toc-toggle {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
   html[data-bw] .bw-toc-veil {
     transition: opacity 180ms ease;
+  }
+
+  html[data-bw-kind='article'] .bw-toc-col {
+    transition: transform 200ms ease;
   }
 }
 
 @media (max-width: 767px) {
-  html[data-bw-kind='article'] .vector-header {
-    height: 56px;
-    padding: 0 12px;
-    gap: 8px;
+  html[data-bw] {
+    --bw-header-height: 124px;
   }
 
-  html[data-bw-kind='article'] .vector-header-start,
-  html[data-bw-kind='article'] .vector-header-end {
+  html[data-bw][data-bw-kind='article'] .vector-header {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'logo actions'
+      'search search';
     gap: 8px;
+    padding: 8px 16px 12px;
   }
 
-  html[data-bw-kind='article'] .vector-header .mw-logo-wordmark {
+  html[data-bw][data-bw-kind='article'] .vector-header-start { grid-area: logo; }
+  html[data-bw][data-bw-kind='article'] .vector-header-end { grid-area: actions; }
+
+  html[data-bw][data-bw-kind='article'] .bw-searchbar {
+    grid-area: search;
+    height: 48px;
+  }
+
+  html[data-bw][data-bw-kind='article'] #p-search input[type='search'] {
+    height: 48px;
     font-size: 16px;
   }
 
-  /* Le sélecteur de langues n'a pas sa place dans une barre de 56 px. */
-  html[data-bw-kind='article'] #p-lang-btn {
-    display: none !important;
-  }
-
-  html[data-bw-kind='article'] #p-search,
-  html[data-bw-kind='article'] #searchform {
-    max-width: none;
-    min-width: 0;
-  }
-
-  html[data-bw-kind='article'] #searchform button {
-    display: none;
-  }
-
-  html[data-bw-kind='article'] #searchform input {
-    height: 34px;
-    font-size: 15px;
-  }
-
-  html[data-bw] .bw-theme-toggle {
-    width: 34px;
-    height: 34px;
+  html[data-bw] .bw-tabs {
+    gap: 8px;
+    margin: 4px 0 22px;
   }
 
   html[data-bw] #firstHeading {
-    font-size: clamp(30px, 9vw, 38px);
+    font-size: 2em;
   }
 
   html[data-bw-kind='article'] .mw-page-container-inner {
     padding-inline: 16px;
   }
 
-  html[data-bw-kind='article'] #mw-content-text figure.bw-cover {
-    aspect-ratio: 4 / 3;
-    max-height: none;
-    width: calc(100% + 32px);
-    margin: 8px -16px 32px;
-    border-radius: 0;
+  html[data-bw][data-bw-kind='article'] #mw-content-text figure.bw-cover {
+    aspect-ratio: 16 / 10;
   }
 
-  html[data-bw-kind='article'] #mw-content-text .infobox {
-    float: none !important;
-    width: 100% !important;
-    margin: 0 0 24px !important;
+  html[data-bw][data-bw-kind='article'] #mw-content-text figure.bw-cover--portrait {
+    aspect-ratio: auto;
+    height: 50vh;
   }
 
-  html[data-bw] .bw-toc-toggle {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-/* RTL: the grid's inline direction already mirrors columns; keep logical spacing. */
-html[data-bw][dir='rtl'][data-bw-kind='article'] .vector-column-start {
-  padding-right: 0;
-  padding-left: 8px;
-}
-
-@media (max-width: 1023px) {
-  html[data-bw][dir='rtl'][data-bw-kind='article'] .vector-column-start {
-    left: auto;
-    right: 0;
-    border-right: 0;
-    border-left: 1px solid var(--bw-border);
-    transform: translateX(100%);
+  html[data-bw][data-bw-skin='vector'][dir] :is(.bw-facts, .bw-sidebar),
+  html[data-bw][data-bw-skin='vector'][dir] #mw-content-text figure.bw-figure {
+    float: none;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
   }
 
-  html[data-bw][dir='rtl'].bw-toc-open .vector-column-start {
-    transform: translateX(0);
+  html[data-bw][data-bw-skin='vector'] .mw-parser-output .mw-heading2 {
+    margin-top: 2em;
   }
 
-  html[data-bw][dir='rtl'] .bw-toc-toggle {
-    left: auto;
-    right: 16px;
+  html[data-bw][data-bw-skin='vector'] .mw-parser-output .mw-heading2 h2 {
+    font-size: 1.5em;
   }
 }

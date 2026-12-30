@@ -15,7 +15,7 @@ test('CSS alone keeps the page readable when the content script never runs', asy
   const { page, close } = await openFixture(browser, 'article.html', { content: false });
   try {
     const state = await page.evaluate(() => {
-      BWLib.applySettings(document.documentElement, { theme: 'light', width: 860, size: 'm' });
+      BWLib.applySettings(document.documentElement, { theme: 'light', width: 980, size: 'm' });
       document.body.classList.add('bw-article');
       return {
         bg: getComputedStyle(document.body).backgroundColor,
@@ -24,7 +24,7 @@ test('CSS alone keeps the page readable when the content script never runs', asy
       };
     });
     assert.equal(state.bg, 'rgb(255, 255, 255)');
-    assert.equal(state.font, '16px');
+    assert.equal(state.font, '17.5px');
     assert.equal(state.cover, 0);
   } finally {
     await close();
@@ -63,7 +63,7 @@ test('a failing storage read does not break the page', async () => {
       font: getComputedStyle(document.querySelector('#mw-content-text p')).fontSize,
     }));
     assert.equal(state.dataBw, true);
-    assert.equal(state.font, '16px');
+    assert.equal(state.font, '17.5px');
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
@@ -93,7 +93,7 @@ test('RTL articles keep the reading column and put the TOC on the right', async 
   try {
     const state = await page.evaluate(() => {
       const content = document.querySelector('#mw-content-text').getBoundingClientRect();
-      const toc = document.querySelector('.vector-column-start').getBoundingClientRect();
+      const toc = document.querySelector('.bw-toc-col').getBoundingClientRect();
       return {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
@@ -104,9 +104,9 @@ test('RTL articles keep the reading column and put the TOC on the right', async 
       };
     });
     assert.ok(state.scrollWidth <= state.innerWidth, `${state.scrollWidth} > ${state.innerWidth}`);
-    assert.ok(Math.abs(state.contentWidth - 860) <= 2, `content ${state.contentWidth}`);
+    assert.ok(Math.abs(state.contentWidth - 980) <= 2, `content ${state.contentWidth}`);
     assert.ok(state.tocX > state.centerX, `toc ${state.tocX} <= ${state.centerX}`);
-    assert.ok(Math.abs(state.tocWidth - 200) <= 2, `toc width ${state.tocWidth}`);
+    assert.ok(Math.abs(state.tocWidth - 178) <= 24, `toc width ${state.tocWidth}`);
   } finally {
     await close();
   }

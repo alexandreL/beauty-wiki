@@ -34,7 +34,7 @@ test('Minerva articles get the reading layout', async () => {
         source: document.querySelector('.bw-source')?.textContent,
         facts: !!facts,
         factsOpen: facts && facts.open,
-        hint: document.querySelector('.bw-facts__hint')?.textContent,
+        hint: document.querySelector('.bw-facts .bw-card__hint')?.textContent,
         tocInSheet: !!document.querySelector('.bw-toc-sheet #toc'),
         themeToggle: !!document.querySelector('.minerva-header .bw-theme-toggle'),
         collapsedVisible: getComputedStyle(document.querySelector('#Histoire-collapsible-content')).display,
@@ -47,11 +47,11 @@ test('Minerva articles get the reading layout', async () => {
     assert.equal(state.skin, 'minerva');
     assert.equal(state.kind, 'article');
     assert.equal(state.cover, true);
-    assert.equal(state.coverBeforeTitle, true);
+    assert.equal(state.coverBeforeTitle, false);
     assert.equal(state.source, 'De Wikipédia, l’encyclopédie libre');
     assert.equal(state.facts, true);
     assert.equal(state.factsOpen, false);
-    assert.equal(state.hint, 'Pays, Région, Département');
+    assert.equal(state.hint, 'Pays, Région…');
     assert.equal(state.tocInSheet, true);
     assert.equal(state.themeToggle, true);
     assert.equal(state.collapsedVisible, 'block');
@@ -146,9 +146,9 @@ test('Minerva dark theme paints native surfaces with the reading tokens', async 
     }));
     assert.equal(state.theme, 'auto');
     assert.equal(state.night, true);
-    assert.equal(state.body, 'rgb(10, 10, 10)');
-    assert.equal(state.sheet, 'rgb(10, 10, 10)');
-    assert.equal(state.header, 'rgba(10, 10, 10, 0.85)');
+    assert.equal(state.body, 'rgb(33, 33, 36)');
+    assert.equal(state.sheet, 'rgb(33, 33, 36)');
+    assert.equal(state.header, 'rgba(33, 33, 36, 0.85)');
   } finally {
     await close();
   }
