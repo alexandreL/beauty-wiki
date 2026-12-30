@@ -59,7 +59,7 @@ Independent project, not affiliated with the Wikimedia Foundation.
 
 ## Autres champs
 
-- Étiquettes : à choisir dans la liste fermée d'AMO (lecture, mode sombre…)
+- Étiquettes : dark mode
 - Page d'accueil : https://github.com/alexandreL/beauty-wiki
 - Site d'assistance : https://github.com/alexandreL/beauty-wiki/issues
 - Icône : `icons/icon-128.png`
