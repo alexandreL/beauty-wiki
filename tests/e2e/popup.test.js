@@ -60,3 +60,15 @@ test('content script applies stored settings on load', async () => {
     await close();
   }
 });
+
+test('popup links to the source code and bug reports', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto('file://' + path.join(ROOT, 'src/popup/popup.html'));
+    const link = page.getByRole('link', { name: 'Code source et bugs' });
+    assert.equal(await link.getAttribute('href'), 'https://github.com/alexandreL/beauty-wiki');
+    assert.equal(await link.getAttribute('target'), '_blank');
+  } finally {
+    await page.close();
+  }
+});

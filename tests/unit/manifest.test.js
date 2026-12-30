@@ -12,3 +12,7 @@ test('manifest is a valid Firefox MV3 extension', () => {
   assert.ok(manifest.content_scripts[0].css.length >= 1);
   assert.ok(manifest.content_scripts[0].css.includes('src/css/minerva.css'));
 });
+
+test('manifest points to the source repository', () => {
+  assert.equal(manifest.homepage_url, 'https://github.com/alexandreL/beauty-wiki');
+});

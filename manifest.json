@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Beauty Wiki",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Redesign de lecture pour Wikipédia, sans compte ni IA.",
+  "homepage_url": "https://github.com/alexandreL/beauty-wiki",
   "browser_specific_settings": {
     "gecko": {
       "id": "beauty-wiki@local",

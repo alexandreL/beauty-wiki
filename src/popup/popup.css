@@ -98,3 +98,11 @@ button:hover { filter: brightness(0.94); }
   font-size: 12px;
   text-align: center;
 }
+
+.bw-source-link {
+  margin: 8px 0 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bw-source-link a { color: var(--pw-mid); }

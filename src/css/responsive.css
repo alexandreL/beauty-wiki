@@ -141,7 +141,7 @@
 
   html[data-bw][data-bw-kind='article'] #mw-content-text figure.bw-cover--portrait {
     aspect-ratio: auto;
-    height: 50vh;
+    height: 36vh;
   }
 
   html[data-bw][data-bw-skin='vector'][dir] :is(.bw-facts, .bw-sidebar),

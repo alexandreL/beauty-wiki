@@ -153,3 +153,17 @@ test('Minerva dark theme paints native surfaces with the reading tokens', async 
     await close();
   }
 });
+
+test('Minerva portrait cover leaves room for the introduction', async () => {
+  const { page, close } = await openMobile({ viewport: { width: 390, height: 664 } });
+  try {
+    const ratio = await page.evaluate(() => {
+      const cover = document.querySelector('figure.bw-cover');
+      cover.classList.add('bw-cover--portrait');
+      return cover.getBoundingClientRect().height / window.innerHeight;
+    });
+    assert.ok(ratio <= 0.4, `cover takes ${Math.round(ratio * 100)}% of the screen`);
+  } finally {
+    await close();
+  }
+});
