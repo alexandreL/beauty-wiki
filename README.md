@@ -1,24 +1,50 @@
+<p align="center"><img src="icons/icon-128.png" width="96" alt=""></p>
+
 # Beauty Wiki
+
+[![Firefox Add-ons](https://img.shields.io/amo/v/beauty-wiki?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/beauty-wiki/)
+[![CI](https://github.com/alexandreL/beauty-wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandreL/beauty-wiki/actions/workflows/ci.yml)
+[![Licence MIT](https://img.shields.io/github/license/alexandreL/beauty-wiki)](LICENSE)
 
 Extension Firefox qui redessine les pages Wikipédia pour la lecture, sans compte,
 sans IA et sans redirection. Sur ordinateur comme sur téléphone.
 
+**[➜ Installer depuis addons.mozilla.org](https://addons.mozilla.org/firefox/addon/beauty-wiki/)**
+
+*English: a Firefox extension that restyles Wikipedia for comfortable reading, on desktop and Android. No account, no AI, no tracking.*
+
+| Thème clair | Thème sombre |
+|---|---|
+| ![Article Lyon, thème clair](docs/screenshots/1-bureau-clair.jpg) | ![Article Kyoto, thème sombre](docs/screenshots/2-bureau-sombre.jpg) |
+
+<p align="center">
+  <img src="docs/screenshots/4-mobile-clair.jpg" width="260" alt="Vue mobile, thème clair">
+  <img src="docs/screenshots/5-mobile-sombre.jpg" width="260" alt="Vue mobile, thème sombre">
+</p>
+
+<sub>Captures : textes Wikipédia sous CC BY-SA, images Wikimedia Commons, cartes © contributeurs OpenStreetMap.</sub>
+
 ## Objectif
 
-Appliquer localement une mise en page de lecture moderne (couverture, titres serif,
-colonne de lecture, thème sombre) directement sur `*.wikipedia.org`, à la volée.
+Appliquer localement une mise en page de lecture moderne (couverture, sommaire
+latéral, encadrés repliables, thème sombre) directement sur `*.wikipedia.org`, à la volée.
 
 Deux peaux sont prises en charge :
 
-- **Vector 2022** (bureau) : grille magazine, sommaire latéral collant, colonne de
-  lecture réglable.
+- **Vector 2022** (bureau) : recherche centrée, onglets, couverture (image et carte pour
+  les lieux), sommaire latéral qui suit la lecture, colonne réglable.
 - **Minerva** (mobile, celui que Firefox sur Android reçoit réellement) : couverture
-  avant le titre, carte « Faits en bref » repliable à la place de l'infobox,
+  sous le titre, carte « Faits en bref » repliable à la place de l'infobox,
   sommaire en feuille coulissante, texte aéré et images pleine largeur.
 
 ## Installation
 
-### Firefox (temporaire)
+### Depuis le store (recommandé)
+
+Ouvrir la [page Beauty Wiki sur addons.mozilla.org](https://addons.mozilla.org/firefox/addon/beauty-wiki/)
+puis « Ajouter à Firefox », sur ordinateur comme sur Android.
+
+### Firefox (temporaire, pour développer)
 
 1. Ouvrir Firefox → `about:debugging#/runtime/this-firefox`
 2. « Charger un module complémentaire temporaire… »
@@ -28,11 +54,9 @@ L'extension reste active jusqu'au redémarrage de Firefox.
 
 ### Firefox pour Android
 
-L'extension cible le skin mobile de Wikipédia, donc Firefox sur Android est la cible
-principale. Une fois le paquet publié sur addons.mozilla.org (ou chargé via une
-collection), l'installation se fait normalement depuis le gestionnaire de modules.
-Le rendu mobile est vérifié sur le DOM Minerva réel (Playwright, profil iPhone) et
-sur un fixture Minerva pour les tests.
+L'extension cible le skin mobile de Wikipédia, donc Firefox sur Android est une
+cible principale (version 142 minimum). Le rendu mobile est vérifié sur le DOM
+Minerva réel (Playwright, profil iPhone) et sur un fixture Minerva pour les tests.
 
 ### Chrome / Edge
 
@@ -57,18 +81,28 @@ Le bouton dans l'en-tête cycle **auto (suit le réglage du système) → clair 
 le choix est mémorisé. Le popup de la barre d'outils propose :
 
 - **Thème** : auto (suit l'OS), clair, sombre.
-- **Largeur** : 680, 860 (défaut), 970, 1200 px.
+- **Largeur** : 680, 800, 980 (défaut), 1200 px.
 - **Taille du texte** : S, M (défaut), L.
 
 Sur mobile, le bouton de thème prend place dans la barre Minerva, à côté de la
-recherche. Les préférences sont stockées dans `storage.local`, rien n'est envoyé sur
-le réseau.
+recherche. Les préférences sont stockées dans `storage.local`. Aucune donnée ne part vers un
+tiers ; sur ordinateur, la carte des lieux est chargée depuis `maps.wikimedia.org`.
+
+## Vue bureau
+
+- La couverture reprend l'image principale. Un lieu affiche sa carte à côté. Un portrait
+  sans carte n'a pas de couverture : recadré en bandeau, il serait illisible.
+- L'infobox, les encadrés de série et les tableaux sont des cartes repliées.
+- Chaque section se replie ; la recherche du navigateur et les ancres la rouvrent.
+- Sous 1200 px environ, le sommaire se réduit à une icône et se déploie au survol ;
+  sous 1024 px il devient un tiroir.
+- L'en-tête s'efface à la descente et revient dès que l'on remonte.
 
 ## Vue mobile
 
-- La couverture ouvre la page, avant le titre, avec un cadrage 4/3 sur téléphone.
+- La couverture suit le titre.
 - L'infobox devient une carte **Faits en bref** repliée, qui affiche les premières
-  rubriques (Pays, Région, …) et se déplie au toucher.
+  rubriques (Pays, Région…) et se déplie au toucher.
 - Les sections ne sont pas des accordéons : l'article se lit d'un seul tenant.
 - Un bouton **Sommaire** apparaît après le premier défilement et ouvre une feuille
   avec la hiérarchie complète ; il s'efface à la descente pour ne pas masquer le texte.
@@ -90,8 +124,8 @@ le réseau.
 
 ## Polices
 
-IBM Plex Serif est embarquée sous licence SIL Open Font License 1.1
-(`fonts/OFL.txt`). Aucune police propriétaire n'est utilisée.
+Nunito Sans (texte) et Golos Text (titres) sont embarquées sous licence SIL Open Font
+License 1.1 (`fonts/OFL-NunitoSans.txt`, `fonts/OFL-GolosText.txt`).
 
 ## Tests
 
@@ -102,7 +136,9 @@ npm run lint    # web-ext lint (manifest Firefox)
 npm run build   # zips Firefox + Chrome dans artifacts/
 ```
 
-En CI, les tests tournent avec Chromium (`BW_CHANNEL=chromium`).
+En CI, les tests tournent avec Chromium (`BW_CHANNEL=chromium`). `extension.test.js`
+charge l'extension réelle et demande le Chromium de Playwright
+(`npx playwright install chromium`, ou `BW_CHROMIUM=/chemin`) ; sinon il est ignoré.
 
 ## Licence
 
